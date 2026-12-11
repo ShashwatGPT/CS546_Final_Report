@@ -3,7 +3,7 @@
 
 \paragraph{MetaTool.} Source: a map from tool name to its natural-language description. Forward: each entry becomes \code{\{name, description\}} with no parameters, so only the tool-description components are present (kind-aware VGC equals plain VGC there). Reverse: one JSON object per line in the prompt. Lossless as data; the prompt layout is ours.
 
-\paragraph{BFCL and the held-out catalogue.} Source: function dicts \code{\{name, description, parameters\}} with a JSON-Schema \code{parameters} object (\code{type "dict"}, nested \code{properties} and \code{items}). Forward and reverse are the identity, so every component of Figure~\ref{fig:interlingua} is present. BFCL also carries a vendor \code{optional} flag (30 keys), \code{format} (2) and \code{maximum} (1), which pass through untouched. The prompt renders the list as indented JSON.
+\paragraph{BFCL and the held-out catalogue.} Source: function dicts \code{\{name, description, parameters\}} with a JSON-Schema \code{parameters} object (\code{type "dict"}, nested \code{properties} and \code{items}). Forward and reverse are the identity, so every component of Figure~\ref{fig:interlingua} is present. BFCL also carries a vendor \code{optional} flag (30 keys), \code{format} (2) and \code{maximum} (1), which pass through untouched\vadd{ unless the optional property that holds them is deleted}. The prompt renders the list as indented JSON.
 
 \paragraph{RoTBench, clean and noisy.} Source: a JSON array of tools embedded in the system prompt. Forward: the array is parsed out and the text before and after it kept as a frame. Reverse: frame + array + frame. All 175 clean and 1,225 noisy system prompts are rebuilt byte for byte. No enums or defaults occur.
 
