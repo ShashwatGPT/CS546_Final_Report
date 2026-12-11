@@ -6,7 +6,7 @@ Atomization is a \emph{partitioning} problem, and the only edit we ever apply is
 \subsection{Partitioning into atoms}
 \label{app:partition}
 
-A schema $\Sigma_k$ is a nested JSON document, and atomization cuts its modifiable content into a set of disjoint, individually addressable cells, so that every deletable piece of content belongs to exactly one cell, $\mathcal{N}(\Sigma_k)=\mathcal{P}_k\uplus\mathcal{U}_k$. The protected cells $\mathcal{P}_k$ are the call contract: the tool name, the property keys, \code{type}, \code{required} and provider flags. Removing any of them changes what a syntactically valid call looks like, so they are never candidates. The deletable cells $\mathcal{U}_k$ are everything else, namely free text, enumerations, defaults\vdel{, examples, advisory annotations} and optional property subtrees. Partitioning matters rather than simply listing candidates, because cells must not overlap: if two candidates shared the same span, each could pass its own test while deleting both removed the information twice over.
+A schema $\Sigma_k$ is a nested JSON document, and atomization cuts its modifiable content into a set of disjoint, individually addressable cells, so that every deletable piece of content belongs to exactly one cell, $\mathcal{N}(\Sigma_k)=\mathcal{P}_k\uplus\mathcal{U}_k$. The protected cells $\mathcal{P}_k$ are the call contract: the tool name, the property keys, \code{type}, \code{required} and provider flags. Removing any of them changes what a syntactically valid call looks like, so they are never candidates. The deletable cells $\mathcal{U}_k$ are everything else, namely free text, enumerations, defaults and optional property subtrees. Partitioning matters rather than simply listing candidates, because cells must not overlap: if two candidates shared the same span, each could pass its own test while deleting both removed the information twice over.
 
 The only operator we apply is removal of one cell, $\Sigma_k^{-u}=\Sigma_k\setminus\{u\}$. Deletion keeps the reference unique, since the residual is exactly $u$ and the judge compares the reconstruction against one unambiguous target, whereas a rewrite admits many acceptable paraphrases. Deletion also cannot inject content, and it keeps savings attributable to one identified cell.
 
@@ -19,14 +19,14 @@ Granularity follows the structure of the document. Level-0 cells are whole compo
 \toprule
 Cell & What is deleted & Level\\
 \midrule
-\vdel{Description sentence} & \vdel{one sentence} & \vdel{1}\\
-\vdel{Whole description} & \vdel{every sentence of it} & \vdel{0}\\
-\vdel{Parameter description} & \vdel{one parameter's text} & \vdel{0/1}\\
-\vdel{\code{enum}} & \vdel{keyword and values} & \vdel{0}\\
-\vdel{One enum value} & \vdel{a single literal} & \vdel{1}\\
-\vdel{One example} & \vdel{one item of \code{input\_examples}} & \vdel{1}\\
-\vdel{Example subset} & \vdel{$k$ items of the list} & \vdel{1}\\
-\vdel{Parameter} & \vdel{e.g.\ \code{maxLength}, \code{minimum}} & \vdel{0}\\
+% \vdel{Description sentence} & \vdel{one sentence} & \vdel{1}\\
+% \vdel{Whole description} & \vdel{every sentence of it} & \vdel{0}\\
+% \vdel{Parameter description} & \vdel{one parameter's text} & \vdel{0/1}\\
+% \vdel{\code{enum}} & \vdel{keyword and values} & \vdel{0}\\
+% \vdel{One enum value} & \vdel{a single literal} & \vdel{1}\\
+% \vdel{One example} & \vdel{one item of \code{input\_examples}} & \vdel{1}\\
+% \vdel{Example subset} & \vdel{$k$ items of the list} & \vdel{1}\\
+% \vdel{Parameter} & \vdel{e.g.\ \code{maxLength}, \code{minimum}} & \vdel{0}\\
 \vadd{Description / its sentence} & \vadd{whole text / one sentence} & \vadd{0 / 1}\\
 \vadd{Param.\ description / sentence} & \vadd{whole text / one sentence} & \vadd{0 / 1}\\
 \vadd{Enum / enum value} & \vadd{whole list / one literal} & \vadd{0 / 1}\\
@@ -39,4 +39,4 @@ Cell & What is deleted & Level\\
 \subsection{Worked deletion trace and the joint-deletion problem}
 \label{app:trace}
 
-Scores below are illustrative rather than measured, and use $\tau=0.8$ on the \code{create\_event} tool of Figure~\ref{fig:overview}: $u_1$ ``Use this tool to create a new event\dots'' (.92, delete), $u_2$ ``Visibility must be one of default, public or private'' (.95, delete), $u_3$ ``Does not send invitations'' (.38, keep), $u_4$ \vdel{8 of 10 examples} \vadd{the default value of \code{duration}} (.88, delete), $u_5$ the enum (.93, delete; recoverable from $u_2$). For a candidate deletion set $D\subseteq\mathcal{U}_k$, the property we actually want is that every deleted cell is recoverable from what remains after the whole set is removed: $\forall u\in D: J(M(\Sigma_k\setminus D),u)\ge\tau$. The per-atom table is the special case $|D|=1$. The iterative variant of Appendix~\ref{app:variants} is a greedy approximation of this joint test.
+% Scores below are illustrative rather than measured, and use $\tau=0.8$ on the \code{create\_event} tool of Figure~\ref{fig:overview}: $u_1$ ``Use this tool to create a new event\dots'' (.92, delete), $u_2$ ``Visibility must be one of default, public or private'' (.95, delete), $u_3$ ``Does not send invitations'' (.38, keep), $u_4$ \vdel{8 of 10 examples} \vadd{the default value of \code{duration}} (.88, delete), $u_5$ the enum (.93, delete; recoverable from $u_2$). For a candidate deletion set $D\subseteq\mathcal{U}_k$, the property we actually want is that every deleted cell is recoverable from what remains after the whole set is removed: $\forall u\in D: J(M(\Sigma_k\setminus D),u)\ge\tau$. The per-atom table is the special case $|D|=1$. The iterative variant of Appendix~\ref{app:variants} is a greedy approximation of this joint test.
