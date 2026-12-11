@@ -1,0 +1,19 @@
+% Future Work (Shashwat). New text, in red.
+{\color{red}
+\section{Future work}
+\label{app:future}
+
+\paragraph{Extending VGC-Adapt.} VGC-Adapt (Appendix~\ref{app:algorithm}) makes one label-free decision for each dataset: whether to remove the optional parameters. Two extensions follow directly. First, the share of ungrounded optional values differs between the tools of one dataset, so we will make the decision for each tool, or for each parameter, once enough requests have been seen for it. Second, the same kind of probe can be written for the other protected kinds. For example, an enum whose values the model already produces without the list, or a default that the model never overrides, are candidates for removal that the regeneration score alone does not find. Both extensions keep the property that no labelled data is needed.
+
+\paragraph{A verifier for tool selection.} MetaTool is the one test set where VGC is behind the tuned baseline. A description can be easy to regenerate from the tool name and still be the only text that separates the tool from a similar one. We will therefore condition the test on the nearest tools: an atom is deleted only if the model still prefers the right tool among its neighbours. A first run of a related idea, rewriting each description given its neighbours, saved 18.9\% of schema tokens on Qwen2.5 7B with no loss in accuracy (59.7\% against 58.7\%, not significant), where plain VGC at $\tau = 0.8$ saved 8.1\% and lost 3.3 points. This is one model and one test set, so it is only a starting point.
+
+\paragraph{Asking about behaviour instead of text.} VGC asks whether the model can rewrite an atom, while what matters is whether the model makes the same call without it. Our behaviour-gated verifier, which checks the model's calls on synthetic requests, was never significantly worse than VGC but did not beat it. We will test it with real unlabelled requests, as the VGC-Adapt probe already does for optional parameters.
+
+\paragraph{Calibration without the test sets.} We chose the two thresholds of kind-aware VGC and the 0.5 rule of the probe using early results on the four main test sets. We will create a development split, choose $\tau$ and the probe threshold on it, and report on the remaining tasks.
+
+\paragraph{Judges.} Our 4B judge agrees only moderately with the annotators, and the 70B judge was never compared with human labels. We will label a larger set, score it with both judges and with an ensemble, and measure how much of the remaining loss is due to judge errors.
+
+\paragraph{Larger agents and other models.} We ran the core ToolQA conditions on Qwen2.5 14B, 32B and Llama 3.3 70B, but have not analysed them yet. We will add them, the hard split of ToolQA, an agent without few-shot examples, and API models. We will also report the cost of a whole run, since at $\tau = 0.5$ the agent takes more steps and a part of the saving is lost.
+
+\paragraph{Combining with retrieval.} On MetaTool, retrieving the top tools saves about 95\% of the schema tokens, far more than any compressor, and VGC on top adds little. The two are complementary where retrieval is weak, i.e., when many of the retrieved tools are needed or their schemas are long, as in BFCL. We will measure VGC on the retrieved tools in such settings.
+}

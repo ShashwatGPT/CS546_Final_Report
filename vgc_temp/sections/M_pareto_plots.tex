@@ -1,0 +1,46 @@
+% Graphs/Observations (Shashwat): per-model graphs. New text, in red. Figures: pareto_src/make_figs.py.
+\section{Accuracy against compression for each model}
+\label{app:pareto}
+\raggedbottom
+
+{\color{red}
+Figures~\ref{fig:permodel_bfcl}--\ref{fig:permodel_noisyrot} repeat Figure~\ref{fig:rq2} for each model separately: one figure for each test set and one panel for each model. The $x$ axis is the share of schema tokens saved and the $y$ axis is the main metric of the test set, so a point that is higher and further to the right is better. All figures use the same legend. Plain VGC is shown at $\tau$ of 0.95, 0.9, 0.8, 0.7 and 0.5, and three of these points are labelled. Kind-aware VGC is shown with a threshold of 0.8 and of 0.5 for tool descriptions. Last-$k$ and LLMLingua-2 are shown at keep ratios of 0.75, 0.5 and 0.25. VGC-Adapt and EASYTOOL have one setting each. The axis ranges differ between panels. The ToolQA results for each model are in Figure~\ref{fig:toolqa}.
+
+\paragraph{Observations.} The Pareto frontiers below are computed over every condition that we ran for a model, which also includes the conditions that are not drawn, such as removing all descriptions and the rule-only form of VGC-Adapt.
+
+\emph{BFCL (Figure~\ref{fig:permodel_bfcl}).} For every model, the frontier starts with a point that is above no compression or within 0.2 points of it (LLMLingua-2 at ratio 0.75, 7\% saved, for three models), passes through a VGC variant between 14\% and 32\% saved, and ends at no descriptions (38\% saved). Kind-aware VGC is on the frontier for four of the five models. The largest saving within one point of no compression is 15--17\% on the 7B, 8B and 14B models and 22--23\% on the 32B and 70B models, which suggests that larger models tolerate more compression. VGC-Adapt saves 15--17\% and loses at most 0.9 points. In every panel, last-$k$ and LLMLingua-2 fall steeply after about 13\% saved, whereas kind-aware VGC stays level beyond 20\%.
+
+\emph{MetaTool (Figure~\ref{fig:permodel_metatool}).} LLMLingua-2 is on the frontier for all five models and EASYTOOL for four. VGC-Adapt saves 5--14\% and loses 0.4--3.7 points, and it is not on the frontier for any model. Removing all descriptions saves 74\% but lowers accuracy by 16 to 22 points, so on this test set the descriptions carry the information that the task needs.
+
+\emph{RoTBench and noisy RoTBench (Figures~\ref{fig:permodel_rotbench} and~\ref{fig:permodel_noisyrot}).} For all ten pairs of model and test set, the frontier consists of only two or three points: VGC-Adapt or its rule-only form (35--50\% saved, 2.8 to 11.4 points above no compression) and no descriptions. All the text baselines are dominated. In the figures, VGC-Adapt is the star far to the upper right of every other method. On noisy RoTBench its gain is nearly the same for every model (5.6 to 7.3 points), whereas on clean RoTBench it varies more (2.6 to 11.4 points), and the other curves cross each other, as expected from its 175 tasks.
+
+\emph{ToolQA (Figure~\ref{fig:toolqa}).} On Qwen2.5 7B, the frontier up to 35\% saved consists of VGC points only, with both 13 and 25 tools. On Llama 3.1 8B with 25 tools, the frontier is plain VGC at $\tau = 0.5$ (1.8 points above no compression) and no descriptions (0.9 points below). The differences at $\tau \ge 0.8$ are not significant (Section~\ref{sec:results}).
+\par}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/permodel_bfcl.pdf}
+  \caption{\color{red}BFCL: argument accuracy against schema tokens saved, for each model. The numbers next to the plain VGC points are its $\tau$.}
+  \label{fig:permodel_bfcl}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/permodel_metatool.pdf}
+  \caption{\color{red}MetaTool: tool selection accuracy against schema tokens saved, for each model. MetaTool tools have no parameters, so VGC-Adapt coincides with kind-aware VGC at a threshold of 0.8.}
+  \label{fig:permodel_metatool}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/permodel_rotbench.pdf}
+  \caption{\color{red}RoTBench: content filling against schema tokens saved, for each model. VGC-Adapt removes the optional parameters here, which is why it saves far more tokens than the other methods.}
+  \label{fig:permodel_rotbench}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/permodel_rotbench_noisy.pdf}
+  \caption{\color{red}Noisy RoTBench: content filling against schema tokens saved, for each model.}
+  \label{fig:permodel_noisyrot}
+\end{figure}

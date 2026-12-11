@@ -1,0 +1,20 @@
+\section*{Limitations and Future Work}
+
+Our work has some limitations. Firstly, we score atoms one at a time. Although we evaluate the jointly compressed schema, we do not model how atoms interact, and the iterative variant did not help. Therefore, we will model which parts depend on each other, so that dependent parts can be deleted jointly. Secondly, our text judge is a small 4B model, and its agreement with two human annotators is only moderate ($\kappa$ .50--.56). Hence, we will use better judges to score the regenerated text. Thirdly, a score is certified only for the model on which it was computed. Fourthly, RoTBench clean has only 175 tasks, so small differences there are within noise. In addition, we evaluate only on open models ran locally with greedy decoding, and we have not evaluated API models. Finally, ToolQA uses only the easy split and the 7B and 8B models, so we plan to run it on the larger models.
+
+{\color{red}\paragraph{Future work.} We see three directions (Appendix~\ref{app:future}). (i) The probe of VGC-Adapt makes one decision for each dataset; we will make it for each tool, and add probes for enums and defaults. (ii) For tool selection, we will delete an atom only if the model still prefers the right tool among its neighbours. (iii) We will choose $\tau$ on a development split, and combine VGC with tool retrieval.\par}
+
+\section*{Ethics Statement}
+
+Compression removes text a model is shown; a deleted constraint can lead to wrong tool calls. We report accuracy for every compressed schema. All benchmarks are public.
+
+\section*{Team Contributions}
+
+\paragraph{Anushka Gupta.} Ran retrieval and EASYTOOL baselines on the ICRN cluster. Noisy-RoTBench analysis by noise level and turn. Completed the ToolQA full run (32 conditions $\times$ 800 questions) and its analysis. Human validation: annotator 1 for the judge study.
+
+\paragraph{Atharva Bhatt.} Project ideation and algorithm design; tool-schema atomizer, which splits a schema into atoms; masked, closed-book regeneration pipeline; independent selection rule and statistics for the research questions; content writing.
+
+\paragraph{Ishwar Balappanawar.} Ideation and design for Reconstruction and fidelity judging pipeline (regenerate, then judge). Human validation of the judge: 200 blind labels and the agreement analysis. Designed the ToolQA end-to-end experiment (conditions, hypotheses, pilot gate).
+
+{\color{red}\paragraph{Shashwat Gupta.} Ideation and algorithm design for the baselines, the VGC variants (text-only, kind-aware, budget-matched and iterative) and VGC-Adapt with its label-free probe. Built and ran the experiment pipeline on the Campus Cluster: more than 1,000 runs across 5 models and 4 benchmarks, covering all the baselines, all the variants, the random and lowest-score-first controls and the ablations. Built the ToolQA agent and its tool schemas. \par}
+% Produced the graphs and the observations drawn from them (Section~\ref{sec:observations}, Appendix~\ref{app:pareto}), and wrote the extended algorithm (Appendix~\ref{app:algorithm}) and the future work (Appendix~\ref{app:future}). Led the report draft.

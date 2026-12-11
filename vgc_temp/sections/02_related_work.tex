@@ -1,0 +1,17 @@
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/overview.pdf}
+  \caption{We measure the reconstruction fidelity of each schema component by hiding it and asking the model to reconstruct it from the remaining schema. A component is deleted only if its reconstruction is sufficiently faithful. Atoms are scored independently.}
+  \label{fig:overview}
+\end{figure}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Context and Tool-Schema Compression.} \citet{li2023selective,jiang2023llmlingua,pan2024llmlingua2,jiang2024longllmlingua,mu2023gist,xu2024recomp,sakizli2026tscg,sakizli2026agentic} compress LLM inputs through token pruning, learned representations, or rule-based tool-schema compression. However, these methods mainly optimize overall compression rather than the fidelity of each deleted unit. In contrast, we evaluate each deletion's fidelity using reconstruction.
+
+\paragraph{Tool Retrieval and Inventory Reduction.} \citet{gan2025ragmcp} reduces the number of tools exposed via semantic retrieval. \citet{anthropic2025tooluse} does deferred loading, operating at inventory granularity rather than within a single tool's schema; our method is stackable on top of these approaches rather than competing with them.
+
+\paragraph{Sensitivity of Tool Use to Description Quality.} Tool selection is highly sensitive to wording, formatting, and naming, with description edits alone causing order-of-magnitude shifts in usage \citep{faghih2025tool} and naming affecting schema-misalignment errors \citep{dong2024generalization,lee2026adapt}. This motivates verifying schema compression. Other works rewrite or refine documentation to improve task performance, such as EASYTOOL \citep{yuan2025easytool}, which we use as a baseline, DRAFT \citep{qu2025draft} and DocsChisel \citep{lu2026docschisel}. None asks which parts a given model can already recover, which is what we measure.
+
+\paragraph{Verification and Minimization.} Prior work has developed methods for factuality checking \citep{min2023factscore,scire2024fenice,tang2024minicheck} and for systematically removing parts of inputs through hierarchical debugging \citep{zeller1999yesterday,misherghi2006hdd}. Our work combines these ideas with multiple judges and a tunable threshold to enable verified, per-atom schema compression.

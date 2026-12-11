@@ -1,0 +1,15 @@
+\section{Introduction}
+\label{sec:intro}
+
+For conversational agents, tool documentation competes with dialogue history and other task context for the same input window \citep{vijayvargiya2025ondevice}. Prior works show that lengthy tool documentation consumes context and increases inference cost, while even small changes in wording can substantially alter tool-selection behavior \citep{xu2024concise,faghih2025tool}.
+
+Prior work has measured the downstream effect of adding or removing broad information fields from tool documentation \citep{lu2026docschisel}, but this does not tell us whether the information in a particular schema component is already recoverable by the model.
+
+Rather than treating a component as redundant merely because its removal does not immediately hurt downstream performance, we ask whether the information it contains is recoverable from the rest of the schema and the model's prior knowledge (Figure~\ref{fig:overview}). The method is training-free and is applied as a preprocessing pass in an appropriate logic layer that assembles tool schemas before they are inserted into the model context.
+
+We propose verifier-gated compression (VGC). We split each schema into small parts called \emph{atoms}, such as a description sentence, a parameter description or a list of allowed values. We hide one atom, ask the target model to regenerate it from the rest of the schema, and let a judge score the result. If the score reaches a threshold $\tau$, we delete the atom. Tool names, and the names and types of required parameters, are never removed.
+
+We make the following contributions:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt} \item A training-free compression rule that deletes an atom only if the target model can regenerate it. \item An evaluation on five open models against truncation, compression and rewriting baselines, with random deletion as a control, a held-out set and an agent benchmark. \item VGC-Adapt, a variant that decides without labelled data whether to remove optional parameters. \item An analysis of redundant components, how accuracy changes with compression, if familiar tool names help, and if compressed schemas transfer across models. \end{itemize}
+
+{\color{red}Our code is available at \url{https://github.com/ShashwatGPT/CS546_Project.git}.\par}
