@@ -1,0 +1,34 @@
+\section{Baselines in detail}
+\label{app:baselines}
+
+All baselines run on the interlingua schema (Figure~\ref{fig:interlingua}) and use Steps~1 and~5 of Figure~\ref{fig:overview}; they replace Steps~2--4 (rebuild, judge, gate) with a fixed rule, so they need no model call except EASYTOOL. Only description text (tool and parameter descriptions) is edited; names, keys, types, required fields, enums and defaults are never touched. $r$ is the share of each description's tokens kept ($r=0.5$ in our main comparison). The running example is the \code{get\_weather} tool of Figure~\ref{fig:interlingua}: a required \code{city} (``Name of the city'') and an optional \code{unit} (enum \code{[c, f]}, default \code{c}), with the tool description ``Current weather for a city. Returns temperature and conditions.'' Each diagram shows the final interlingua in the same colours: dashed boxes are deleted atoms, and ``rewritten'' marks edited text.
+
+\paragraph{First-$k$ and last-$k$ truncation.} Each description is cut to its first (or last) $r$ of tokens, \vdel{counted with the target model's tokenizer} \vadd{counted with the Qwen2.5 tokenizer for every target model}. With $r=0.5$, first-$k$ keeps ``Current weather for a city.'' and last-$k$ keeps ``Returns temperature and conditions.''; ``Name of the city'' becomes ``Name of'' or ``the city''. The rule is blind to content, which makes it a useful floor.
+
+\panel{g_firstk}{First-$k$, $r=0.5$: the first half of each description's tokens stays; enum and default untouched.}
+\panel{g_lastk}{Last-$k$, $r=0.5$: the last half of each description stays.}
+
+\paragraph{LLMLingua-2.} A trained token classifier \citep{pan2024llmlingua2} scores every token of a description and keeps the $r$ it rates most necessary, in their original order. It replaces Steps~2--4 with a model-independent learned score: the same tokens go for every target model.
+
+\panel{g_llmlingua}{LLMLingua-2, $r=0.5$: a trained classifier keeps the tokens it rates most needed, in order.}
+
+\paragraph{Selective-Context.} GPT-2 rates how predictable each word is in context, and the least predictable words are kept, in order, up to $r$ of the tokens \citep{li2023selective}. Predictable function words go first.
+
+\panel{g_selctx}{Selective-Context, $r=0.5$: the least predictable words under GPT-2 stay, in order.}
+
+\paragraph{EASYTOOL rewrite.} The target model rewrites each tool's descriptions into concise instructions at temperature 0 \citep{yuan2025easytool}. It is the only baseline that can add words: it is smaller in total in every model$\times$dataset cell, but lengthens 14\% of individual tools by a few tokens.
+
+\panel{g_easytool}{EASYTOOL: the target model rewrites each description (it may also add words).}
+
+\paragraph{No descriptions.} Every tool and parameter description is deleted, leaving names, keys, types, enums and defaults. It is the floor for description compression (38--74\% saved).
+
+\panel{g_nodesc}{No descriptions: every description goes; names, keys, types, enum and default stay.}
+
+\paragraph{Random and lowest-score-first deletion (controls).} These keep Steps~1--3 of Figure~\ref{fig:overview} and change only Step~4. Random deletion removes atoms drawn uniformly from the pool VGC may delete (3 seeds) until the token saving matches \code{vgc@$\tau$}; lowest-score-first removes the atoms with the lowest $s(u)$ first, the opposite of VGC's choice. Any gap at the same saving is due to the choice of atoms alone (Appendix~\ref{app:random}).
+
+\panel{h_random}{Random deletion (control): atoms drawn at random from VGC's pool until VGC's saving is matched (one seed shown).}
+\panel{h_lowest}{Lowest-score-first (control): the least rebuildable atoms go first (enum .41, optional property .55, first sentence .62).}
+
+\paragraph{Retrieval.} On MetaTool, BM25 or a dense embedding selects the top-$k$ tools for each query, and only those are sent instead of all 199. It acts before Step~1, on the inventory rather than inside a schema, so it can be stacked with VGC.
+
+\panel{h_retrieval}{Retrieval (MetaTool): the schema is not edited; the whole tool is sent only if it is among the top-$k$ retrieved for the query.}

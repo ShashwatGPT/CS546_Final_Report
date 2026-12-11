@@ -1,172 +1,46 @@
-\section{Pareto plots per model and dataset}
+% Graphs/Observations (Shashwat): per-model graphs. New text, in red. Figures: pareto_src/make_figs.py.
+\section{Accuracy against compression for each model}
 \label{app:pareto}
+\raggedbottom
 
-One plot per model and dataset, from the same per-condition results as the main comparison. $x$: schema tokens retained (100\% = uncompressed), starting just below the leftmost point; $y$: the dataset's main metric. Filled circles: VGC variants (VGC, kind-aware VGC, VGC text-only); hollow squares: baselines (EASYTOOL, LLMLingua-2, random deletion, Selective-Context); orange diamonds and thick line: VGC-Adapt, ours; each method has the same colour in every plot; grey: every other baseline (hollow) and VGC variant (filled); dashed staircase and ringed points: the Pareto frontier over all points shown, including uncompressed; the $y$ axis spans the coloured series and the frontier; grey points outside it are not drawn. VGC-Adapt is the label-free probe's choice. Retrieval (it changes the catalogue) and the opaque-name probes (a diagnostic) are left out. ToolQA was run on Qwen2.5-7B and Llama-3.1-8B only.
+{\color{red}
+Figures~\ref{fig:permodel_bfcl}--\ref{fig:permodel_noisyrot} repeat Figure~\ref{fig:rq2} for each model separately: one figure for each test set and one panel for each model. The $x$ axis is the share of schema tokens saved and the $y$ axis is the main metric of the test set, so a point that is higher and further to the right is better. All figures use the same legend. Plain VGC is shown at $\tau$ of 0.95, 0.9, 0.8, 0.7 and 0.5, and three of these points are labelled. Kind-aware VGC is shown with a threshold of 0.8 and of 0.5 for tool descriptions. Last-$k$ and LLMLingua-2 are shown at keep ratios of 0.75, 0.5 and 0.25. VGC-Adapt and EASYTOOL have one setting each. The axis ranges differ between panels. The ToolQA results for each model are in Figure~\ref{fig:toolqa}.
+
+\paragraph{Observations.} The Pareto frontiers below are computed over every condition that we ran for a model, which also includes the conditions that are not drawn, such as removing all descriptions and the rule-only form of VGC-Adapt.
+
+\emph{BFCL (Figure~\ref{fig:permodel_bfcl}).} For every model, the frontier starts with a point that is above no compression or within 0.2 points of it (LLMLingua-2 at ratio 0.75, 7\% saved, for three models), passes through a VGC variant between 14\% and 32\% saved, and ends at no descriptions (38\% saved). Kind-aware VGC is on the frontier for four of the five models. The largest saving within one point of no compression is 15--17\% on the 7B, 8B and 14B models and 22--23\% on the 32B and 70B models, which suggests that larger models tolerate more compression. VGC-Adapt saves 15--17\% and loses at most 0.9 points. In every panel, last-$k$ and LLMLingua-2 fall steeply after about 13\% saved, whereas kind-aware VGC stays level beyond 20\%.
+
+\emph{MetaTool (Figure~\ref{fig:permodel_metatool}).} LLMLingua-2 is on the frontier for all five models and EASYTOOL for four. VGC-Adapt saves 5--14\% and loses 0.4--3.7 points, and it is not on the frontier for any model. Removing all descriptions saves 74\% but lowers accuracy by 16 to 22 points, so on this test set the descriptions carry the information that the task needs.
+
+\emph{RoTBench and noisy RoTBench (Figures~\ref{fig:permodel_rotbench} and~\ref{fig:permodel_noisyrot}).} For all ten pairs of model and test set, the frontier consists of only two or three points: VGC-Adapt or its rule-only form (35--50\% saved, 2.8 to 11.4 points above no compression) and no descriptions. All the text baselines are dominated. In the figures, VGC-Adapt is the star far to the upper right of every other method. On noisy RoTBench its gain is nearly the same for every model (5.6 to 7.3 points), whereas on clean RoTBench it varies more (2.6 to 11.4 points), and the other curves cross each other, as expected from its 175 tasks.
+
+\emph{ToolQA (Figure~\ref{fig:toolqa}).} On Qwen2.5 7B, the frontier up to 35\% saved consists of VGC points only, with both 13 and 25 tools\vadd{ (with 13 tools, last-$k$ is also on it, 0.5 points below plain VGC at $\tau=0.8$ with a slightly larger saving)}. On Llama 3.1 8B with 25 tools, the frontier is plain VGC at $\tau = 0.5$ (1.8 points above no compression) and no descriptions (0.9 points below). The differences at $\tau \ge 0.8$ are not significant (Section~\ref{sec:results}).
+\par}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_bfcl_qwen7b.pdf}
-  \caption{BFCL, Qwen2.5-7B: argument accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.957. The frontier runs through LLMLingua-2 (ratio 0.75) at 7\% saved (0.960), VGC ($\tau$ 0.7) at 22\% saved (0.925), VGC with the 70B judge at 32\% saved (0.893) and no descriptions at 38\% saved (0.833). The largest saving within 1 point of uncompressed is rule-only VGC at 16\%. VGC-Adapt saves 16\% at $-$0.1 points.}
-  \label{fig:pareto_bfcl_qwen7b}
+  \includegraphics[width=\textwidth]{figures/permodel_bfcl.pdf}
+  \caption{\color{red}BFCL: argument accuracy against schema tokens saved, for each model. The numbers next to the plain VGC points are its $\tau$.}
+  \label{fig:permodel_bfcl}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_bfcl_llama8b.pdf}
-  \caption{BFCL, Llama-3.1-8B: argument accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.895. The frontier runs through rule-only VGC at 14\% saved (0.893), kind-aware VGC at 20\% saved (0.880), transferred VGC at 31\% saved (0.842) and no descriptions at 38\% saved (0.717). The largest saving within 1 point of uncompressed is VGC-Adapt at 15\%. VGC-Adapt saves 15\% at $-$0.9 points, on the frontier.}
-  \label{fig:pareto_bfcl_llama8b}
+  \includegraphics[width=\textwidth]{figures/permodel_metatool.pdf}
+  \caption{\color{red}MetaTool: tool selection accuracy against schema tokens saved, for each model. MetaTool tools have no parameters, so VGC-Adapt coincides with kind-aware VGC at a threshold of 0.8.}
+  \label{fig:permodel_metatool}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_bfcl_qwen14b.pdf}
-  \caption{BFCL, Qwen2.5-14B: argument accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.963. The frontier runs through LLMLingua-2 (ratio 0.75) at 7\% saved (0.973), kind-aware VGC at 21\% saved (0.945), VGC with structure kept at 24\% saved (0.930) and no descriptions at 38\% saved (0.852). The largest saving within 1 point of uncompressed is rule-only VGC at 17\%. VGC-Adapt saves 17\% at $-$0.1 points.}
-  \label{fig:pareto_bfcl_qwen14b}
+  \includegraphics[width=\textwidth]{figures/permodel_rotbench.pdf}
+  \caption{\color{red}RoTBench: content filling against schema tokens saved, for each model. VGC-Adapt removes the optional parameters here, which is why it saves far more tokens than the other methods.}
+  \label{fig:permodel_rotbench}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_bfcl_qwen32b.pdf}
-  \caption{BFCL, Qwen2.5-32B: argument accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.973. The frontier runs through kind ablation at 11\% saved (0.977), kind-aware VGC at 23\% saved (0.963), VGC with structure kept at 31\% saved (0.923) and no descriptions at 38\% saved (0.877). The largest saving within 1 point of uncompressed is kind-aware VGC at 23\%. VGC-Adapt saves 17\% at $-$0.7 points.}
-  \label{fig:pareto_bfcl_qwen32b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_bfcl_llama70b.pdf}
-  \caption{BFCL, Llama-3.3-70B: argument accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.952. The frontier runs through LLMLingua-2 (ratio 0.75) at 7\% saved (0.957), kind-aware VGC at 22\% saved (0.950), VGC with structure kept at 31\% saved (0.900) and no descriptions at 38\% saved (0.852). The largest saving within 1 point of uncompressed is kind-aware VGC at 22\%. VGC-Adapt saves 16\% at $-$0.9 points.}
-  \label{fig:pareto_bfcl_llama70b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_metatool_qwen7b.pdf}
-  \caption{MetaTool, Qwen2.5-7B: tool-selection accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.587. The frontier runs through VGC with the 70B judge at 0\% saved (0.595), LLMLingua-2 (ratio 0.5) at 32\% saved (0.582), VGC with the 70B judge at 45\% saved (0.494) and no descriptions at 74\% saved (0.431). The largest saving within 1 point of uncompressed is verifier-guided LLMLingua-2 at 34\%. VGC-Adapt saves 8\% at $-$3.7 points.}
-  \label{fig:pareto_metatool_qwen7b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_metatool_llama8b.pdf}
-  \caption{MetaTool, Llama-3.1-8B: tool-selection accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.564. The frontier runs through EASYTOOL at 12\% saved (0.590), LLMLingua-2 (ratio 0.75) at 18\% saved (0.546), LLMLingua-2 (ratio 0.25) at 45\% saved (0.497) and no descriptions at 74\% saved (0.344). The largest saving within 1 point of uncompressed is VGC with the 70B judge at 18\%. VGC-Adapt saves 5\% at $-$0.4 points.}
-  \label{fig:pareto_metatool_llama8b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_metatool_qwen14b.pdf}
-  \caption{MetaTool, Qwen2.5-14B: tool-selection accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.698. The frontier runs through VGC text-only ($\tau$ 0.95) at 2\% saved (0.686), EASYTOOL at 18\% saved (0.683), LLMLingua-2 (ratio 0.25) at 45\% saved (0.611) and no descriptions at 74\% saved (0.503). VGC-Adapt saves 11\% at $-$2.2 points.}
-  \label{fig:pareto_metatool_qwen14b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_metatool_qwen32b.pdf}
-  \caption{MetaTool, Qwen2.5-32B: tool-selection accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.679. The frontier runs through lowest-score-first (ratio 0.95) at 2\% saved (0.684), EASYTOOL at 16\% saved (0.670), LLMLingua-2 (ratio 0.5) at 32\% saved (0.650) and no descriptions at 74\% saved (0.495). The largest saving within 1 point of uncompressed is EASYTOOL at 16\%. VGC-Adapt saves 14\% at $-$1.9 points.}
-  \label{fig:pareto_metatool_qwen32b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_metatool_llama70b.pdf}
-  \caption{MetaTool, Llama-3.3-70B: tool-selection accuracy against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.675. The frontier runs through Selective-Context (ratio 0.75) at 14\% saved (0.678), EASYTOOL at 21\% saved (0.662), LLMLingua-2 (ratio 0.25) at 45\% saved (0.614) and no descriptions at 74\% saved (0.478). The largest saving within 1 point of uncompressed is LLMLingua-2 (ratio 0.75) at 18\%. VGC-Adapt saves 8\% at $-$1.5 points.}
-  \label{fig:pareto_metatool_llama70b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_rotbench_qwen7b.pdf}
-  \caption{RoTBench, Qwen2.5-7B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.297. The frontier runs through VGC-Adapt at 48\% saved (0.411), rule-only VGC at 48\% saved (0.411) and no descriptions at 58\% saved (0.240). The largest saving within 1 point of uncompressed is rule-only VGC at 48\%. VGC-Adapt saves 48\% at +11.4 points, on the frontier.}
-  \label{fig:pareto_rotbench_qwen7b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_rotbench_llama8b.pdf}
-  \caption{RoTBench, Llama-3.1-8B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.223. The frontier runs through VGC-Adapt at 50\% saved (0.281) and no descriptions at 57\% saved (0.149). The largest saving within 1 point of uncompressed is VGC-Adapt at 50\%. VGC-Adapt saves 50\% at +5.8 points, on the frontier.}
-  \label{fig:pareto_rotbench_llama8b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_rotbench_qwen14b.pdf}
-  \caption{RoTBench, Qwen2.5-14B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.360. The frontier runs through rule-only VGC at 47\% saved (0.429) and no descriptions at 58\% saved (0.354). The largest saving within 1 point of uncompressed is no descriptions at 58\%. VGC-Adapt saves 42\% at +5.9 points.}
-  \label{fig:pareto_rotbench_qwen14b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_rotbench_qwen32b.pdf}
-  \caption{RoTBench, Qwen2.5-32B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.337. The frontier runs through rule-only VGC at 35\% saved (0.440), rule-only VGC at 48\% saved (0.423) and no descriptions at 58\% saved (0.394). The largest saving within 1 point of uncompressed is no descriptions at 58\%. VGC-Adapt saves 47\% at +8.3 points.}
-  \label{fig:pareto_rotbench_qwen32b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_rotbench_llama70b.pdf}
-  \caption{RoTBench, Llama-3.3-70B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.269. The frontier runs through rule-only VGC at 48\% saved (0.297) and no descriptions at 57\% saved (0.194). The largest saving within 1 point of uncompressed is rule-only VGC at 48\%. VGC-Adapt saves 47\% at +2.6 points.}
-  \label{fig:pareto_rotbench_llama70b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_noisyrot_qwen7b.pdf}
-  \caption{Noisy RoTBench, Qwen2.5-7B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.213. The frontier runs through rule-only VGC at 47\% saved (0.287) and no descriptions at 57\% saved (0.146). The largest saving within 1 point of uncompressed is rule-only VGC at 47\%. VGC-Adapt saves 45\% at +7.2 points.}
-  \label{fig:pareto_noisyrot_qwen7b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_noisyrot_llama8b.pdf}
-  \caption{Noisy RoTBench, Llama-3.1-8B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.140. The frontier runs through rule-only VGC at 47\% saved (0.202) and no descriptions at 57\% saved (0.087). The largest saving within 1 point of uncompressed is rule-only VGC at 47\%. VGC-Adapt saves 47\% at +6.1 points.}
-  \label{fig:pareto_noisyrot_llama8b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_noisyrot_qwen14b.pdf}
-  \caption{Noisy RoTBench, Qwen2.5-14B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.242. The frontier runs through rule-only VGC at 46\% saved (0.318) and no descriptions at 57\% saved (0.187). The largest saving within 1 point of uncompressed is rule-only VGC at 46\%. VGC-Adapt saves 40\% at +6.6 points.}
-  \label{fig:pareto_noisyrot_qwen14b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_noisyrot_qwen32b.pdf}
-  \caption{Noisy RoTBench, Qwen2.5-32B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.258. The frontier runs through rule-only VGC at 47\% saved (0.334) and no descriptions at 57\% saved (0.201). The largest saving within 1 point of uncompressed is rule-only VGC at 47\%. VGC-Adapt saves 45\% at +7.3 points.}
-  \label{fig:pareto_noisyrot_qwen32b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_noisyrot_llama70b.pdf}
-  \caption{Noisy RoTBench, Llama-3.3-70B: content filling against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.162. The frontier runs through rule-only VGC at 46\% saved (0.220) and no descriptions at 57\% saved (0.112). The largest saving within 1 point of uncompressed is rule-only VGC at 46\%. VGC-Adapt saves 45\% at +5.6 points.}
-  \label{fig:pareto_noisyrot_llama70b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_toolqa13_qwen7b.pdf}
-  \caption{ToolQA, 13 tools, Qwen2.5-7B: end-to-end success against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.383. The frontier runs through VGC ($\tau$ 0.9) at 5\% saved (0.412), VGC ($\tau$ 0.8) at 8\% saved (0.396), VGC ($\tau$ 0.5) at 35\% saved (0.318) and no descriptions at 58\% saved (0.287). The largest saving within 1 point of uncompressed is Last-k (ratio $s$) at 8\%.}
-  \label{fig:pareto_toolqa13_qwen7b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_toolqa13_llama8b.pdf}
-  \caption{ToolQA, 13 tools, Llama-3.1-8B: end-to-end success against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.347. The frontier runs through VGC text-only ($\tau$ 0.8) at 1\% saved (0.349), Last-k (ratio $s$) at 4\% saved (0.341), VGC ($\tau$ 0.5) at 26\% saved (0.314) and no descriptions at 57\% saved (0.286). The largest saving within 1 point of uncompressed is Last-k (ratio $s$) at 4\%.}
-  \label{fig:pareto_toolqa13_llama8b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_toolqa25_qwen7b.pdf}
-  \caption{ToolQA, 25 tools, Qwen2.5-7B: end-to-end success against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.341. The frontier runs through VGC ($\tau$ 0.9) at 13\% saved (0.354), VGC text-only ($\tau$ 0.8) at 14\% saved (0.346), VGC ($\tau$ 0.5) at 35\% saved (0.268) and no descriptions at 48\% saved (0.245). The largest saving within 1 point of uncompressed is VGC ($\tau$ 0.8) at 17\%.}
-  \label{fig:pareto_toolqa25_qwen7b}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/pareto_toolqa25_llama8b.pdf}
-  \caption{ToolQA, 25 tools, Llama-3.1-8B: end-to-end success against schema tokens retained; numbers next to points are the operating point ($\tau$ or ratio). Uncompressed: 0.320. The frontier runs through VGC ($\tau$ 0.5) at 30\% saved (0.338) and no descriptions at 48\% saved (0.311). The largest saving within 1 point of uncompressed is no descriptions at 48\%.}
-  \label{fig:pareto_toolqa25_llama8b}
+  \includegraphics[width=\textwidth]{figures/permodel_rotbench_noisy.pdf}
+  \caption{\color{red}Noisy RoTBench: content filling against schema tokens saved, for each model.}
+  \label{fig:permodel_noisyrot}
 \end{figure}
