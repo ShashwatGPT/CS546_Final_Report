@@ -3,7 +3,7 @@
 \label{app:pareto}
 \raggedbottom
 
-{\color{red}
+\shashwatchanges{
 Figures~\ref{fig:permodel_bfcl}--\ref{fig:permodel_noisyrot} repeat Figure~\ref{fig:rq2} for each model separately: one figure for each test set and one panel for each model. The $x$ axis is the share of schema tokens saved and the $y$ axis is the main metric of the test set, so a point that is higher and further to the right is better. All figures use the same legend. Plain VGC is shown at $\tau$ of 0.95, 0.9, 0.8, 0.7 and 0.5, and three of these points are labelled. Kind-aware VGC is shown with a threshold of 0.8 and of 0.5 for tool descriptions. Last-$k$ and LLMLingua-2 are shown at keep ratios of 0.75, 0.5 and 0.25. VGC-Adapt and EASYTOOL have one setting each. The axis ranges differ between panels. The ToolQA results for each model are in Figure~\ref{fig:toolqa}.
 
 \paragraph{Observations.} The Pareto frontiers below are computed over every condition that we ran for a model, which also includes the conditions that are not drawn, such as removing all descriptions and the rule-only form of VGC-Adapt.
@@ -20,27 +20,27 @@ Figures~\ref{fig:permodel_bfcl}--\ref{fig:permodel_noisyrot} repeat Figure~\ref{
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/permodel_bfcl.pdf}
-  \caption{\color{red}BFCL: argument accuracy against schema tokens saved, for each model. The numbers next to the plain VGC points are its $\tau$.}
+  \caption{\shashwatchanges{BFCL: argument accuracy against schema tokens saved, for each model. The numbers next to the plain VGC points are its $\tau$.}}
   \label{fig:permodel_bfcl}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/permodel_metatool.pdf}
-  \caption{\color{red}MetaTool: tool selection accuracy against schema tokens saved, for each model. MetaTool tools have no parameters, so VGC-Adapt coincides with kind-aware VGC at a threshold of 0.8.}
+  \caption{\shashwatchanges{MetaTool: tool selection accuracy against schema tokens saved, for each model. MetaTool tools have no parameters, so VGC-Adapt coincides with kind-aware VGC at a threshold of 0.8.}}
   \label{fig:permodel_metatool}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/permodel_rotbench.pdf}
-  \caption{\color{red}RoTBench: content filling against schema tokens saved, for each model. VGC-Adapt removes the optional parameters here, which is why it saves far more tokens than the other methods.}
+  \caption{\shashwatchanges{RoTBench: content filling against schema tokens saved, for each model. VGC-Adapt removes the optional parameters here, which is why it saves far more tokens than the other methods.}}
   \label{fig:permodel_rotbench}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/permodel_rotbench_noisy.pdf}
-  \caption{\color{red}Noisy RoTBench: content filling against schema tokens saved, for each model.}
+  \caption{\shashwatchanges{Noisy RoTBench: content filling against schema tokens saved, for each model.}}
   \label{fig:permodel_noisyrot}
 \end{figure}

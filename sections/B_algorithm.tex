@@ -1,5 +1,5 @@
 % Extended algorithm: VGC-Adapt (Shashwat). New text, in red.
-{\color{red}
+\shashwatchanges{
 \section{Extended Algorithm: VGC-Adapt}
 \label{app:algorithm}
 
@@ -16,10 +16,9 @@ Section~\ref{sec:approach} gives the basic rule: delete an atom when its regener
 \emph{Stage 3: compress each tool (Algorithm~\ref{alg:adapt}).} Enums, defaults and optional properties are never deleted by score. A description atom is deleted when its score reaches the threshold of its kind: 0.8 inside the tool description and 0.9 inside a parameter description. As in plain VGC, only the coarsest passing atom is deleted, so a passing description covers its sentences. The flag then selects one of two branches. If \textsc{rm} is set, every optional property is removed entirely, i.e., its key, type, description, enum and default. If it is not set, the optional properties stay, and no text that contains a format is deleted: a passing description that contains a format loses only its sentences without one, or is kept whole if it has no sentence atoms. A format is an example (``e.g.'', ``such as''), a quoted literal, a number, a date, time or ID pattern, or a unit.
 
 \begin{algorithm*}[t]
-\caption{\color{red}VGC-Adapt, Stage 2: label-free probe (once for each model and dataset)}
+\caption{\shashwatchanges{VGC-Adapt, Stage 2: label-free probe (once for each model and dataset)}}
 \label{alg:probe}
-\color{red}
-\begin{algorithmic}[1]
+\shashwatchanges{\begin{algorithmic}[1]
 \Require model $M$, uncompressed inventory $\mathcal{T}$, unlabelled requests $Q$ with $|Q| = 50$, minimum fills $n_{\min} = 5$, ratio $\rho = 0.5$
 \State $n \gets 0$;\ $g \gets 0$ \Comment{optional fills; ungrounded fills}
 \For{$q \in Q$}
@@ -36,14 +35,13 @@ Section~\ref{sec:approach} gives the basic rule: delete an atom when its regener
 \EndFor
 \State $\textsc{rm} \gets (n \ge n_{\min}) \wedge (g/n > \rho)$
 \Ensure $\textsc{rm}$ \Comment{remove the optional properties of this dataset?}
-\end{algorithmic}
+\end{algorithmic}}
 \end{algorithm*}
 
 \begin{algorithm*}[t]
-\caption{\color{red}VGC-Adapt, Stage 3: compression of one tool}
+\caption{\shashwatchanges{VGC-Adapt, Stage 3: compression of one tool}}
 \label{alg:adapt}
-\color{red}
-\begin{algorithmic}[1]
+\shashwatchanges{\begin{algorithmic}[1]
 \Require schema $\Sigma_k$, cached scores $s(u)$ from Stage 1, thresholds $\tau_{\text{tool}} = 0.8$ and $\tau_{\text{param}} = 0.9$, flag $\textsc{rm}$ (Algorithm~\ref{alg:probe})
 \State $\mathcal{U}_k \gets \mathrm{Atomize}(\Sigma_k)$;\ $D \gets \emptyset$ \Comment{$D$: atoms to delete}
 \For{each description atom $u \in \mathcal{U}_k$, parents before children} \Comment{enums, defaults and optional properties are skipped}
@@ -62,16 +60,15 @@ Section~\ref{sec:approach} gives the basic rule: delete an atom when its regener
   \State remove every optional property from $\Sigma_k^{\mathrm{comp}}$: key, type, description, enum and default
 \EndIf
 \Ensure $\Sigma_k^{\mathrm{comp}}$ \Comment{tool name and required parameters (names and types) are unchanged}
-\end{algorithmic}
+\end{algorithmic}}
 \end{algorithm*}
 
 \paragraph{Relation to the other variants.} Plain VGC is Algorithm~\ref{alg:adapt} with one threshold for every atom, no skipped kinds, no format rule and \textsc{rm} not set. Kind-aware VGC is Algorithm~\ref{alg:adapt} without the format rule and with \textsc{rm} not set. Hence VGC-Adapt adds one decision for each dataset, and this decision is made without labels.
 
 \paragraph{What the probe decides.} Table~\ref{tab:adaptalg} gives the share of ungrounded optional fills and the resulting decision. The share is 60--75\% on both RoTBench sets and 26--34\% on BFCL, so every model reaches the same decision on a given test set. MetaTool has no parameters, so there VGC-Adapt reduces to kind-aware VGC, which explains why it does not improve on MetaTool.
 
-\begin{table}[H] \centering \footnotesize \setlength{\tabcolsep}{3pt} \color{red}
-\begin{tabular}{@{}lcccc@{}} \toprule Test set & Ungrounded & Decision & Change & Saved\\ \midrule MetaTool & no fills & keep & $-1.9$ & 9.1\\ BFCL & 26--34 & keep & $-0.5$ & 16.2\\ RoTBench & 60--75 & remove & $+6.8$ & 46.9\\ Noisy RoTBench & 63--75 & remove & $+6.6$ & 44.5\\ \bottomrule \end{tabular}
-\caption{\color{red}VGC-Adapt on each test set. Ungrounded is the share of optional fills that are not grounded (\%, range over the five models). Change (percentage points against no compression) and Saved (\% of schema tokens) are averaged over all models, as in Table~\ref{tab:rq2}.}
+\begin{table}[H] \centering \footnotesize \setlength{\tabcolsep}{3pt} \shashwatchanges{\begin{tabular}{@{}lcccc@{}} \toprule Test set & Ungrounded & Decision & Change & Saved\\ \midrule MetaTool & no fills & keep & $-1.9$ & 9.1\\ BFCL & 26--34 & keep & $-0.5$ & 16.2\\ RoTBench & 60--75 & remove & $+6.8$ & 46.9\\ Noisy RoTBench & 63--75 & remove & $+6.6$ & 44.5\\ \bottomrule \end{tabular}}
+\caption{\shashwatchanges{VGC-Adapt on each test set. Ungrounded is the share of optional fills that are not grounded (\%, range over the five models). Change (percentage points against no compression) and Saved (\% of schema tokens) are averaged over all models, as in Table~\ref{tab:rq2}.}}
 \label{tab:adaptalg} \end{table}
 
 \paragraph{Why the decision must adapt.} Removing optional properties is not safe in general. On BFCL it lowers the accuracy of Qwen2.5 7B from 95.7\% to 71.8\%, and on BFCL \textit{live} from 75.8\% to 41.3\%, since there the optional arguments are needed and their values come from the request. On RoTBench the same edit raises accuracy. The gain comes from the tasks that the probe looks for: over all models, among the 289 RoTBench tasks in which the uncompressed model invented an optional value, removing the optional properties corrects 97 calls and breaks 12. Among the other 586 tasks, it corrects 39 and breaks 53. A fixed rule would therefore fail on one of the two kinds of test sets, whereas the probe picks the right branch on all of them, including BFCL \textit{live}, on which nothing was tuned.
